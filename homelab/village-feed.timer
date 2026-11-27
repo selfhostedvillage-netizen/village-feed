@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Village Feed digest every day at 10:00 AM local time
+
+[Timer]
+OnCalendar=*-*-* 10:00:00
+Persistent=true
+# Accuracy is fine at one minute; no need to wake the machine early
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+# Discord webhook — never commit these
+.webhook
+*.env
+.env
+
+# Local / generated
+__pycache__/
+*.py[cod]
+*.tmp
+*.log
+.venv/
+venv/

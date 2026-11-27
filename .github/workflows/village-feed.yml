@@ -1,0 +1,45 @@
+name: Village Feed
+
+"on":
+  schedule:
+    # 16:00 UTC = 8:00 AM PST (9:00 AM PDT)
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: village-feed
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Post daily digest
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          # Optional: raises GitHub API rate limits used by digest.py
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 digest.py --post
+
+      - name: Commit updated state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seen.json members.json last_posted.json
+          if git diff --staged --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "Update village-feed state for $(date -u +%F)"
+            git push
+          fi

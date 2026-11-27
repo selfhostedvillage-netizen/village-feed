@@ -1,0 +1,13 @@
+[Unit]
+Description=Self Hosted Village daily Discord news digest
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/shv-village-feed
+# Leading '-' means the file is optional (digest.py can also read .webhook)
+EnvironmentFile=-%h/shv-village-feed/.env
+ExecStart=%h/shv-village-feed/homelab/run.sh
+Nice=10
+SyslogIdentifier=village-feed
